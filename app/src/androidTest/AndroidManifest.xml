@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Serves test files from the test package, so its authority is not this app's own. -->
+    <application>
+        <provider
+            android:name="ai.muse.gadgeteverywhere.TestFileProvider"
+            android:authorities="io.github.edeys.eddydesk.test.files"
+            android:exported="true" />
+        <!-- Targets of the developer-mode intent action tests. -->
+        <receiver
+            android:name="ai.muse.gadgeteverywhere.IntentProbeReceiver"
+            android:exported="true" />
+        <service
+            android:name="ai.muse.gadgeteverywhere.IntentProbeService"
+            android:exported="true" />
+        <provider
+            android:name="ai.muse.gadgeteverywhere.IntentProbeProvider"
+            android:authorities="io.github.edeys.eddydesk.test.probe"
+            android:exported="true" />
+    </application>
+</manifest>

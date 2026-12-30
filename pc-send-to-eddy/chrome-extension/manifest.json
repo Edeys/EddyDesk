@@ -1,0 +1,45 @@
+{
+  "manifest_version": 3,
+  "name": "EddyDesk",
+  "version": "1.0.0",
+  "minimum_chrome_version": "102",
+  "description": "Gửi link hoặc đoạn văn tới EddyDesk trên điện thoại Android, nghe tóm tắt và duyệt từng thẻ Muse.",
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "contextMenus",
+    "storage",
+    "alarms"
+  ],
+  "optional_host_permissions": [
+    "http://*/*",
+    "https://*.muse.ai/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_title": "Gửi sang EddyDesk",
+    "default_popup": "popup.html"
+  },
+  "commands": {
+    "send-to-eddy-call": {
+      "suggested_key": {
+        "default": "Alt+E"
+      },
+      "description": "Gửi trang hoặc phần đã chọn theo chế độ cài trong EddyDesk"
+    },
+    "toggle-reading": {
+      "suggested_key": {
+        "default": "Alt+Shift+P"
+      },
+      "description": "Tạm dừng hoặc đọc tiếp bài trên điện thoại"
+    },
+    "stop-reading": {
+      "suggested_key": {
+        "default": "Alt+Shift+X"
+      },
+      "description": "Dừng bài đang chuẩn bị hoặc đang đọc, hủy mở mic sau bài"
+    }
+  }
+}

@@ -1,0 +1,3 @@
+[submodule "vendor/muse-gadget-sdk"]
+	path = vendor/muse-gadget-sdk
+	url = https://github.com/meta/muse-gadget-sdk.git

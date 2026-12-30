@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Hướng dẫn cài đặt và ghép Muse
+    url: https://github.com/Edeys/EddyDesk/blob/main/docs/GETTING_STARTED.md
+    about: Cài APK, chọn máy và khắc phục lỗi kết nối.
+  - name: Báo lỗi bảo mật
+    url: https://github.com/Edeys/EddyDesk/security/policy
+    about: Báo riêng vấn đề có thể ảnh hưởng đến thông tin cá nhân.

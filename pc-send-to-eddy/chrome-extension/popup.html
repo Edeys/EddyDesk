@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <title>EddyDesk</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header>
+    <svg aria-hidden="true" width="38" height="38" viewBox="0 0 40 40" fill="none">
+      <path d="M4 20C4 9 11 5 20 5s16 4 16 15-6 14-16 14S4 31 4 20Z" fill="#c5ebff"/>
+      <rect x="7" y="10" width="26" height="19" rx="9.5" fill="#102233"/>
+      <path d="M13 19a2 3 0 1 1 4 0v1h-4zM23 19a2 3 0 1 1 4 0v1h-4z" fill="#6be5ff"/>
+      <path d="M17.5 23.5q2.5 2 5 0" stroke="#6be5ff" stroke-width="1.5" stroke-linecap="round"/>
+    </svg>
+    <div><h1>EddyDesk</h1><small id="deviceLine">Android</small></div>
+    <span id="health" role="status">Đang kết nối…</span>
+  </header>
+  <details id="settings">
+    <summary>Kết nối điện thoại</summary>
+    <small>Trong EddyDesk, vào Robot → Kết nối máy tính. Bật kết nối LAN rồi chọn Xem mã kết nối.</small>
+    <label>IP điện thoại <input id="phoneIp" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="IPv4, không kèm cổng"></label>
+    <label>Mã LAN <input id="token" type="password" autocomplete="off" spellcheck="false" placeholder="32 ký tự, không dùng SDK Token"></label>
+    <small>Mã và nội dung được gửi qua HTTP. Chỉ ghép trên Wi-Fi riêng đáng tin cậy. Khi Chrome hỏi quyền, kiểm tra IP trước khi cho phép.</small>
+    <button id="btnSave" class="primary">Lưu và kiểm tra</button>
+    <button id="forget" class="link" hidden>Quên kết nối và xóa hàng chờ gửi</button>
+    <p id="pairStatus" role="status" aria-live="polite"></p>
+  </details>
+  <main id="deskPanel" hidden>
+  <section id="approval" hidden>
+    <button id="monitor">Duyệt thẻ của tab này trên điện thoại</button>
+    <label>Nhớ trang này khi mở lại Chrome <input type="checkbox" id="rememberMuse"></label>
+    <small id="monitorStatus"></small>
+  </section>
+  <section id="player" hidden>
+    <div class="line"><strong id="state"></strong></div>
+    <div id="playingTitle"></div>
+    <div id="controls" class="line">
+      <button id="pause">Tạm dừng</button>
+      <button id="replay">Đọc lại</button>
+      <button id="stop">Dừng</button>
+    </div>
+  </section>
+  <p id="hint" hidden></p>
+  <section id="muteBar" class="line" hidden>
+    <button id="mute30">Họp · Tắt mic 30p</button>
+    <button id="mute60">1 giờ</button>
+    <button id="unmuteBtn" hidden>Bật lại mic</button>
+  </section>
+  <section id="outbox" hidden>
+    <div class="line"><strong>Chờ gửi từ máy này</strong><button id="retryLinks">Thử ngay</button></div>
+    <div id="pendingItems"></div>
+  </section>
+  <details id="history" hidden>
+    <summary>Lịch sử chung trên điện thoại</summary>
+    <div id="historyList"></div>
+  </details>
+  <div class="line caption"><span>TRANG ĐANG MỞ</span><kbd id="shortcutHint"></kbd></div>
+  <div id="tabTitle">Đang xác định trang…</div>
+  <div class="line" id="linkLabel"><label for="link">Link gửi cho Muse</label><small id="linkCount">0 / 10</small></div>
+  <textarea id="link" rows="2" autocomplete="off" spellcheck="false" aria-describedby="taskHelp" placeholder="Dán một hoặc nhiều link, mỗi dòng một link"></textarea>
+  <textarea id="note" rows="2" aria-label="Yêu cầu cho Muse" placeholder="Muốn Muse làm gì? Ví dụ, so sánh các mức giá trong bài…"></textarea>
+  <button data-mode="task" class="primary">Giao việc cho Muse</button>
+  <small id="taskHelp">Điện thoại đọc lần lượt, bài dài nghe tóm tắt trước. Mở lịch sử để xem kết quả hoặc nghe đầy đủ.</small>
+  <div id="workStatus" role="status" hidden></div>
+  <div id="workItems" hidden></div>
+  <div id="status" role="status" aria-live="polite"></div>
+  <div class="actions">
+    <button data-mode="read">Nghe tóm tắt</button>
+    <button data-mode="full">Đọc nội dung</button>
+    <button data-mode="call">Nghe rồi mở mic</button>
+    <button data-mode="save">Lưu để đọc sau</button>
+  </div>
+  <button data-mode="chat" class="link">Gửi vào chat Muse, không đọc</button>
+  <button id="keepPc" class="primary" hidden>Giữ bài trên PC</button>
+  <details id="pcShelf" hidden>
+    <summary>Bài đang giữ trên PC <span id="pcCount"></span></summary>
+    <small>Chỉ lưu ở Chrome trên máy này. Bấm Chuyển để đưa bài vào Đọc sau trên điện thoại và bỏ bản trên PC.</small>
+    <div id="pcItems"></div>
+  </details>
+  <details id="shelf" hidden>
+    <summary>Đọc sau trên điện thoại <span id="savedCount"></span></summary>
+    <label>Chế độ
+      <select id="shelfMode">
+        <option value="read">Nghe tóm tắt</option>
+        <option value="full">Đọc nội dung</option>
+        <option value="call">Nghe rồi mở mic</option>
+      </select>
+    </label>
+    <div id="shelfItems"></div>
+    <small>Chọn bài để gửi cho Muse. Chỉ chế độ cuối mở mic.</small>
+  </details>
+  <details>
+    <summary>Phím tắt và thông báo</summary>
+    <label>Gửi nhanh
+      <select id="shortcut">
+        <option value="read">Nghe tóm tắt</option>
+        <option value="full">Đọc bài</option>
+        <option value="call">Nghe rồi mở mic</option>
+        <option value="save">Lưu để đọc sau</option>
+        <option value="chat">Gửi vào chat</option>
+      </select>
+    </label>
+    <small id="shortcuts"></small>
+    <button class="link" id="editShortcuts">Đổi phím tắt trong Chrome</button>
+    <label>Chỉ hiện thẻ duyệt, không đọc to <input type="checkbox" id="silentApproval"></label>
+    <button id="savePrefs">Lưu tùy chọn</button>
+  </details>
+  </main>
+  <script src="pairing.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

@@ -1,0 +1,97 @@
+* { box-sizing: border-box }
+[hidden] { display: none !important }
+:root { color-scheme: dark; font: 14px/1.4 "Segoe UI",sans-serif; color: #ecf2fa; background: #0b1017 }
+html { width: 358px }
+body { width: 100%; margin: 0; padding: 12px }
+header,.line,label { display: flex; align-items: center; gap: 8px }
+header { margin-bottom: 10px }
+h1 { margin: 0; font-size: 19px; line-height: 1.15 }
+small,.caption,summary { color: #a7b7ca; font-size: 12px }
+#deviceLine { display:block; line-height:1.5 }
+#deviceLine.fresh { color: #ffce90 }
+#shortcuts { display:block; white-space:pre-line; line-height:1.7 }
+#health { margin-left: auto; color: #bccade; font-size: 12px; font-weight: 600; display: flex; align-items:center; gap:7px }
+#health::before { content: ""; width: 7px; height: 7px; background: #f5c775; border-radius: 50% }
+#health.ok::before { background:#6ddab1; box-shadow: 0 0 0 4px #142d2b }
+#health.error::before { background: #ff9898 }
+#player { padding: 12px; background:#0f2231; border: 1px solid #22435b; border-radius:14px; margin-bottom:16px }
+#state { color: #a6ddff; font-size:13px }
+kbd { margin-left:auto; text-align:right; letter-spacing:0 }
+#playingTitle, #tabTitle { display: -webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; overflow-wrap:anywhere; margin: 5px 0 10px }
+#tabTitle { font-weight:600; font-size:15px }
+#hint,.error,#stop { color: #ffbf92 }
+#hint,#status { font-size:13px; overflow-wrap:anywhere }
+kbd { font: 12px "Segoe UI",sans-serif; color:#c1d7ec }
+.caption { letter-spacing: .6px; font-size: 11px; font-weight:600 }
+textarea, input, select, button { background:#151f2c; border: 1px solid #26374a; font:inherit; color: inherit; border-radius:10px; padding:9px 10px }
+textarea { width:100%; display:block; resize:vertical; height:56px; background:#0d141e; font-size:13px; margin-bottom:12px }
+textarea::placeholder, input::placeholder { color:#8394ab }
+button,summary { cursor:pointer }
+button { font-size:13px; font-weight:600; min-height:40px; width:100%; transition:background .15s }
+button:hover:not(:disabled) { background:#24384b }
+button:focus-visible,textarea:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible { outline:2px solid #8ccaff; outline-offset:2px }
+button:disabled { opacity:.5; cursor:default }
+.actions { display:grid; grid-template-columns: 1fr 1fr; gap:8px }
+.primary { background:#93d6ff; border-color:#93d6ff; color:#071d2b }
+.primary:hover:not(:disabled) { background:#c0e8ff }
+.link { background:none; border:none; font-weight:500; color:#a6d7f8; margin-top:4px }
+#controls button { white-space:nowrap; padding:8px 5px; min-height:34px }
+#status { color:#79dbb8; margin-bottom:10px }
+#status.error { color:#ffb79e }
+details { border-top:1px solid #243043; padding-top:11px }
+label { margin:10px 0; color:#b7c8da; justify-content:space-between; font-size:13px }
+input,select { width:76%; padding:7px }
+input[type=checkbox] { width:18px; height:18px }
+#approval { margin:0 0 12px }
+#monitor { background:#1d3650; color:#b9e1ff }
+#monitorStatus { display:block; margin:5px 0 }
+#keepPc { margin:2px 0 9px }
+#shelf, #pcShelf { margin-bottom:10px }
+#shelf summary, #pcShelf summary { color:#c3e5ff; font-size:13px }
+#pcShelf small { display:block; margin:8px 0 }
+#pcItems { max-height:162px; overflow:auto }
+#pcItems > div { display:grid; grid-template-columns:minmax(0,1fr) auto auto; align-items:center; gap:5px; margin:6px 0 }
+#pcItems span { overflow-wrap:anywhere; font-size:13px }
+#pcItems button { min-height:35px; padding:6px 9px }
+#pcItems .transfer { color:#a6d7f8 }
+#shelfItems { margin:8px 0; display:grid; gap:6px; max-height:176px; overflow-y:auto }
+#shelfItems button { text-align:left; overflow-wrap:anywhere; font-weight:500 }
+body { max-height:600px; overflow-y:auto; scrollbar-width:thin }
+.caption > span { flex-shrink:0 }
+#link { width:100%; display:block; margin-bottom:8px; font-size:13px; padding:9px 10px }
+#taskHelp { display:block; margin:6px 0 10px; line-height:1.35 }
+#workStatus { margin:0 0 10px; color:#93d6ff; font-size:13px }
+#linkLabel { justify-content:space-between; margin:2px 0 5px }
+#linkLabel label { margin:0; font-size:13px; font-weight:600; color:#dbeaf8 }
+#workItems { max-height:155px; overflow:auto; margin:0 0 10px; border-radius:10px; background:#101d2a }
+#workItems > div { display:flex; align-items:center; gap:6px; padding:7px 9px; min-height:43px }
+#workItems > div + div { border-top:1px solid #243548 }
+#workItems span { flex:1; font-size:12px; overflow-wrap:anywhere }
+#workItems button { width:auto; flex:none; min-height:32px; padding:4px 8px; color:#afe1ff; font-size:12px }
+#workItems .done { color:#79dbb8 }
+#workItems .speaking { color:#93d6ff }
+#health { flex-shrink:0 }
+#status:empty { margin:0 }
+#history,#outbox { background:#101d2a; margin-bottom:11px; padding:10px; border:1px solid #243548; border-radius:11px }
+#history summary { color:#abe0ff; font-size:13px; font-weight:600 }
+#historyList,#pendingItems { max-height:260px; overflow-y:auto; scrollbar-width:thin; font-size:13px; overflow-wrap:anywhere }
+#historyList article,#pendingItems > div { padding:8px 0 4px }
+#historyList article + article,#pendingItems > div + div { border-top:1px solid #293849 }
+#historyList small { display:block; line-height:1.5; margin:4px 0 }
+#historyList p { white-space:pre-wrap; line-height:1.55; margin:8px 0; user-select:text }
+#historyList button,#outbox button { min-height:32px; width:auto; padding:5px 8px; font-size:12px; margin:2px 5px 2px 0; color:#afe1ff }
+#outbox strong { font-size:13px; color:#ffce90; flex:1 }
+#pendingItems > div { display:flex; align-items:center; gap:6px }
+#pendingItems span { flex:1 }
+#muteBar { margin:0 0 10px }
+#muteBar button { min-height:32px; padding:5px 9px; font-size:12px }
+#mute60 { width:auto; flex:none }
+#unmuteBtn { background:#3a2812; border-color:#7d5424; color:#ffd296 }
+#unmuteBtn:hover:not(:disabled) { background:#4f3719 }
+
+#settings { margin: 0 0 12px }
+#settings summary { color: #a6d7f8; font-size: 14px; font-weight:600 }
+#settings small { display:block; margin:9px 0; line-height:1.5 }
+#settings input { width:70%; font-size:12px }
+#pairStatus { font-size:13px; overflow-wrap:anywhere }
+#pairStatus:empty { margin:0 }

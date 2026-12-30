@@ -1,0 +1,67 @@
+name: Prepare signed release
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/ci.yml
+
+  sign:
+    needs: verify
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment: release
+    steps:
+      # Isolate signing material from Gradle, source code and dependency scripts.
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: unsigned-*
+          path: unsigned
+          merge-multiple: true
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: Chrome
+          path: dist
+      - name: Install pinned Android signing tools
+        run: '"$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "build-tools;35.0.0"'
+      - name: Sign and verify both APKs
+        env:
+          STORE_BASE64: ${{ secrets.MUSE_RELEASE_STORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.MUSE_RELEASE_STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.MUSE_RELEASE_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.MUSE_RELEASE_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          : "${STORE_BASE64:?Missing keystore}" "${STORE_PASSWORD:?Missing keystore password}"
+          : "${KEY_ALIAS:?Missing key alias}" "${KEY_PASSWORD:?Missing key password}"
+          umask 077
+          store="$(mktemp "$RUNNER_TEMP/signing.XXXXXXXX")"
+          trap 'rm -f -- "$store"' EXIT
+          printf '%s' "$STORE_BASE64" | base64 --decode > "$store"
+          unset STORE_BASE64
+          signer="$ANDROID_HOME/build-tools/35.0.0/apksigner"
+          for abi in arm64-v8a universal; do
+            apk="dist/EddyDesk-$abi.apk"
+            "$signer" sign --ks "$store" --ks-key-alias "$KEY_ALIAS" \
+              --ks-pass env:STORE_PASSWORD --key-pass env:KEY_PASSWORD --v4-signing-enabled false \
+              --out "$apk" "unsigned/EddyDesk-$abi-unsigned.apk"
+            "$signer" verify --verbose --print-certs "$apk"
+          done
+      - name: Checksum release files
+        working-directory: dist
+        run: sha256sum EddyDesk-arm64-v8a.apk EddyDesk-universal.apk EddyDesk-Chrome.zip > SHA256SUMS.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: EddyDesk-signed
+          path: |
+            dist/EddyDesk-arm64-v8a.apk
+            dist/EddyDesk-universal.apk
+            dist/EddyDesk-Chrome.zip
+            dist/SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 7
