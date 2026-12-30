@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Inspect shipped ELF files and CA bundles, including Chaquopy's nested archives.
+# Modified for EddyDesk by Edeys, 2026. See NOTICE for upstream credits.
+"""Inspect shipped ELF files, CA bundles and private files, including Chaquopy's nested archives.
 
 Usage: python3 scripts/check_apk.py app.apk [--require-16k] [--require-libs libA.so,libB.so]
 A passing static check is necessary, but does not replace a 16 KiB device test.
@@ -58,6 +59,29 @@ def scan(archive, prefix=''):
     return found
 
 
+PRIVATE_NAMES = {
+    'sdk_token', 'muse_token.txt', 'identity.json', 'pairing.json', 'android-sdk-report.json',
+    'w600k_mbf.onnx', 'local.properties', 'local_config.js', 'cookies', '.env',
+}
+SDK_TOKEN = re.compile(rb'mgst_[A-Za-z0-9_-]{40,}')
+
+
+def private_entries(archive, prefix=''):
+    """Report entry paths only, including Python bytecode in nested Chaquopy archives."""
+    with zipfile.ZipFile(archive) as package:
+        for name in package.namelist():
+            lower = name.lower()
+            if (lower.rsplit('/', 1)[-1] in PRIVATE_NAMES or lower.startswith('androidtv/tests/')
+                    or lower.endswith(('.jks', '.p12', '.pfx', '.keystore', '.dpapi', '.pcm', '.sqlite'))):
+                yield prefix + name
+                continue
+            data = package.read(name)
+            if lower.endswith('.imy') and zipfile.is_zipfile(io.BytesIO(data)):
+                yield from private_entries(io.BytesIO(data), prefix + name + '!')
+            elif SDK_TOKEN.search(data):
+                yield prefix + name
+
+
 def scan_roots(archive, prefix=''):
     """Map each shipped CA bundle to the compromised roots it trusts."""
     bundles={}
@@ -108,13 +132,14 @@ def main():
     args=parser.parse_args()
     required=[name for name in args.require_libs.split(',') if name]
     missing=missing_libraries(args.apk,required) if required else []
+    private = list(private_entries(args.apk))
     libraries=scan(args.apk)
     blocked=[v for v in libraries if v['bits']==64 and v['load_alignment']<16384]
     bundles=scan_roots(args.apk)
     compromised={name:roots for name,roots in bundles.items() if roots}
     print(json.dumps({'native_libraries':len(libraries),'alignment_16k':not blocked,'incompatible_64bit':blocked,
-                      'ca_bundles':len(bundles),'compromised_roots':compromised,'missing_libraries':missing},indent=2))
+                      'ca_bundles':len(bundles),'compromised_roots':compromised,'missing_libraries':missing,'private_entries':private},indent=2))
     # No bundle at all means the layout changed and nothing was checked.
-    if not libraries or not bundles or compromised or missing or args.require_16k and blocked:raise SystemExit(1)
+    if private or not libraries or not bundles or compromised or missing or args.require_16k and blocked:raise SystemExit(1)
 
 if __name__=='__main__':main()

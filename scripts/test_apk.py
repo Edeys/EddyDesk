@@ -1,4 +1,5 @@
-"""Black-box tests for the APK trust-store check, using synthetic packages."""
+# Modified for EddyDesk by Edeys, 2026. See NOTICE for upstream credits.
+"""Black-box tests for the APK release checks, using synthetic packages."""
 import io
 import pathlib
 import struct
@@ -75,6 +76,28 @@ class TrustStoreTest(unittest.TestCase):
         })
         self.assertEqual(result.returncode, 1)
         self.assertIn('requirements-common.imy!certifi/cacert.pem', result.stdout)
+
+    def test_private_files_and_python_test_artifacts_are_rejected(self):
+        for name in ("androidtv/tests/test_sdk.pyc", "musegadget/sdk_token", "account/pairing.json",
+                     "identity.json", "assets/face/w600k_mbf.onnx", "voice.pcm", "keystore.p12"):
+            with self.subTest(name=name):
+                result = self.check({
+                    "assets/chaquopy/cacert.pem": OTHER_ROOT,
+                    "assets/chaquopy/app.imy": archive({name: b"private fixture"}),
+                })
+                self.assertEqual(result.returncode, 1)
+                self.assertIn(name, result.stdout)
+                self.assertNotIn("private fixture", result.stdout)
+
+    def test_sdk_token_is_rejected_without_printing_it(self):
+        token = b"mgst_" + b"B" * 43
+        result = self.check({
+            "assets/chaquopy/cacert.pem": OTHER_ROOT,
+            "assets/chaquopy/app.imy": archive({"androidtv/service.pyc": token}),
+        })
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("androidtv/service.pyc", result.stdout)
+        self.assertNotIn(token.decode(), result.stdout + result.stderr)
 
     def test_missing_bundle_is_not_reported_as_clean(self):
         self.assertEqual(self.check({}).returncode, 1)

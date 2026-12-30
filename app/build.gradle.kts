@@ -191,6 +191,8 @@ chaquopy {
             // Our overlay plus upstream musegadget straight from the submodule:
             // no fork, no copy, `git submodule update` tracks upstream.
             srcDirs("src/main/python", "../vendor/muse-gadget-sdk/linux/src")
+            // Offline tests include simulated credentials. Run them only on the host.
+            exclude("androidtv/tests/**")
         }
     }
 }

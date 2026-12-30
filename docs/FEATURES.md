@@ -42,13 +42,13 @@ Cast commands are serialized. Play/pause/stop and volume require receiver state 
 
 `camera.capture` opens a visible camera screen. The user grants permission and taps **Take photo**; the JPEG is stored beneath `workspace/camera/`. `vision.analyze` accepts a workspace image `path` and `mode` (`text`, `barcode`, `both`). OCR and barcode models are bundled and run on device. Images are not uploaded by these commands. OCR supports Chinese and Latin text; this is not a general image-captioning model.
 
-`voice.listen` opens a visible push-to-talk screen. Recording begins only after the user taps **Listen** and grants microphone access. On-device recognition is offered only when Android reports it available. The other speech engine may send audio to its provider, as stated on screen. Review/edit the transcript before queuing it to Muse. Local phrases pause/resume/stop (English or Chinese) or `scene NAME` invoke the local player/scenes. This screen does not listen for a wake phrase; [Hey Eddy](#hey-muse) does. [When the microphone is on](SECURITY.md) lists every use of it.
+`voice.listen` opens a visible push-to-talk screen. Recording begins only after the user taps **Listen** and grants microphone access. On-device recognition is offered only when Android reports it available. The other speech engine may send audio to its provider, as stated on screen. Review/edit the transcript before queuing it to Muse. Local phrases pause/resume/stop (English or Chinese) or `scene NAME` invoke the local player/scenes. For hands-free calls see [Hey Eddy](#hey-eddy). Read [microphone privacy](SECURITY.md) before enabling it.
 
 Chromecast has no app microphone/camera in the tested configuration. A remote's Assistant microphone is not treated as an ordinary app microphone.
 
 ## Voice and video calls
 
-Open **Chat → Call Muse** and choose **Call** or **Video call**. The device has to be paired, and Home has to say **Connected to your Muse**. Both kinds need a microphone. A TV without one needs a USB or wired headset; Bluetooth headsets aren't supported yet.
+Wait for **Đã nối Muse** after pairing. For a voice call tap **Gọi Eddy ngay** on the Robot tab. The name on the button follows your settings. The call screen also offers video. Both kinds need a microphone. A TV without one needs a USB or wired headset; Bluetooth headsets aren't supported yet.
 
 | | Voice call | Video call |
 |---|---|---|
